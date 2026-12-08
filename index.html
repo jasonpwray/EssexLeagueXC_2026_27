@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Essex XC League 26/27 – Results &amp; Standings</title>
+<meta name="description" content="Team and individual standings, race results and charts for the Essex Cross Country League 2026/27.">
+<script src="d3.min.js"></script>
+<style>
+:root{
+  --font-sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --font-anthropic-serif:Georgia,"Times New Roman",serif;
+  --color-bg:#ffffff;--color-fg:#1f1e1d;--color-fg-muted:#6b6a66;--color-panel:#f7f6f3;--color-border-line:#e3e1db;
+  --cds-text-secondary:#6b6a66;--cds-surface-popover:#ffffff;--cds-border:#d9d6ce;--cds-shadow-popover:0 4px 14px rgba(0,0,0,.12);
+  --cds-chart-muted:#c4c1b9;--cds-chart-grid:#ecebe7;--cds-chart-axis:#b5b2aa;
+  --cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:12px;--cds-gap-xl:32px;--cds-pad-md:12px;--cds-pad-lg:16px;--cds-radius:8px;
+  --cds-font-size-caption:13px;--cds-font-size-body:15px;--cds-font-size-heading:18px;--cds-font-size-title:30px;--cds-font-weight-medium:600;
+}
+@media (prefers-color-scheme: dark){:root{
+  --color-bg:#1f1e1d;--color-fg:#f2f0eb;--color-fg-muted:#a9a69e;--color-panel:#2a2927;--color-border-line:#3b3a37;
+  --cds-text-secondary:#a9a69e;--cds-surface-popover:#2a2927;--cds-border:#47453f;--cds-shadow-popover:0 4px 14px rgba(0,0,0,.5);
+  --cds-chart-muted:#5a5853;--cds-chart-grid:#33322f;--cds-chart-axis:#5f5d57;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-sans);font-size:var(--cds-font-size-body);line-height:1.45}
+main{max-width:1100px;margin:0 auto;padding:32px 20px 48px}
+.dash-skeleton{color:transparent!important;background:linear-gradient(90deg,var(--color-panel),var(--color-border-line),var(--color-panel));background-size:200% 100%;animation:sk 1.4s infinite;border-radius:4px}
+@keyframes sk{to{background-position:-200% 0}}
+.dash-select{font:inherit;font-size:var(--cds-font-size-body);padding:6px 10px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-bg);color:var(--color-fg);max-width:100%}
+.xc-foot{margin-top:40px;padding-top:16px;border-top:1px solid var(--color-border-line);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.xc-foot a{color:inherit}
+.xc{display:flex;flex-direction:column;gap:var(--cds-gap-xl);color:var(--color-fg)}
+.xc-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.xc-sub{color:var(--color-fg-muted);margin:var(--cds-gap-xs) 0 0}
+.xc-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:var(--cds-gap-md)}
+.xc-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);display:flex;flex-direction:column;gap:var(--cds-gap-xs)}
+.xc-card-label{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.xc-card-club{font-weight:var(--cds-font-weight-medium)}
+.xc-card-pts{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums}
+.xc-section{display:flex;flex-direction:column;gap:var(--cds-gap-sm)}
+.xc-h{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0}
+.xc-note{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0}
+.xc-seg,.xc-pills{display:flex;flex-wrap:wrap;gap:var(--cds-gap-xs)}
+.xc-seg button,.xc-pills button{font:inherit;font-size:var(--cds-font-size-caption);padding:4px 12px;border:1px solid var(--color-border-line);border-radius:999px;background:var(--color-bg);color:var(--color-fg);cursor:pointer}
+.xc-seg button[aria-pressed="true"],.xc-pills button[aria-pressed="true"]{background:var(--color-fg);color:var(--color-bg);border-color:var(--color-fg)}
+.xc-search{font:inherit;font-size:var(--cds-font-size-body);padding:6px 10px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-bg);color:var(--color-fg);min-width:0;flex:1 1 200px;max-width:320px}
+.xc-res{width:100%;border-collapse:collapse;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.xc-res th{text-align:left;font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);padding:6px 8px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.xc-res td{padding:6px 8px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.xc-res td.xc-num,.xc-res th.xc-num{text-align:right}
+.xc-res i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.xc-more{font:inherit;font-size:var(--cds-font-size-caption);padding:4px 12px;margin-top:var(--cds-gap-sm);border:1px solid var(--color-border-line);border-radius:999px;background:var(--color-bg);color:var(--color-fg);cursor:pointer}
+.xc-chart{position:relative;min-height:320px}
+.xc-chart svg{display:block;width:100%;overflow:visible}
+.xc-chart text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption)}
+.xc-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 8px;font-size:var(--cds-font-size-caption);white-space:nowrap;z-index:2;color:var(--color-fg)}
+.xc-tip b{font-weight:var(--cds-font-weight-medium)}
+.xc-tip span{display:block;color:var(--cds-text-secondary)}
+.xc-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:var(--cds-font-size-caption);margin-top:var(--cds-gap-xs)}
+.xc-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.xc-tablewrap{overflow-x:auto;min-height:200px}
+.xc-heat{border-collapse:separate;border-spacing:2px;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums;width:100%}
+.xc-heat th{font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);text-align:center;padding:4px;white-space:nowrap}
+.xc-heat th.xc-club,.xc-heat td.xc-club{text-align:left;white-space:nowrap;padding-right:10px}
+.xc-heat td{text-align:center;padding:4px;border-radius:4px;min-width:40px}
+.xc-heat td.xc-total{font-weight:var(--cds-font-weight-medium)}
+.xc-controls{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);align-items:center}
+.xc-msg{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);padding:var(--cds-pad-md) 0}
+</style>
+</head>
+<body>
+<main>
+<div class="xc">
+  <header id="top">
+    <h1 class="xc-title">Essex XC League 26/27: team and individual performance</h1>
+    <p class="xc-sub">After <span class="dash-skeleton" data-draw="played">—</span> of 5 matches. League points are a club's team position at each match added up, so the lowest total leads. Results as at <span id="as-at">5 December 2026</span>.</p>
+  </header>
+
+  <div class="xc-cards" id="leaders">
+    <div class="xc-card"><span class="xc-card-label">Men Senior leader</span><span class="xc-card-club dash-skeleton" data-draw="lead-ms">—</span><span class="xc-card-pts"><span class="dash-skeleton" data-draw="pts-ms">—</span> pts</span></div>
+    <div class="xc-card"><span class="xc-card-label">Men V40 leader</span><span class="xc-card-club dash-skeleton" data-draw="lead-mv">—</span><span class="xc-card-pts"><span class="dash-skeleton" data-draw="pts-mv">—</span> pts</span></div>
+    <div class="xc-card"><span class="xc-card-label">Women Senior leader</span><span class="xc-card-club dash-skeleton" data-draw="lead-ws">—</span><span class="xc-card-pts"><span class="dash-skeleton" data-draw="pts-ws">—</span> pts</span></div>
+    <div class="xc-card"><span class="xc-card-label">Women V40 leader</span><span class="xc-card-club dash-skeleton" data-draw="lead-wv">—</span><span class="xc-card-pts"><span class="dash-skeleton" data-draw="pts-wv">—</span> pts</span></div>
+  </div>
+
+  <div class="xc-section" id="league-picker">
+    <h2 class="xc-h">Team league</h2>
+    <div class="xc-seg" role="group" aria-label="Choose a league">
+      <button type="button" data-cat="Men Senior" aria-pressed="true">Men Senior</button>
+      <button type="button" data-cat="Men V40" aria-pressed="false">Men V40</button>
+      <button type="button" data-cat="Women Senior" aria-pressed="false">Women Senior</button>
+      <button type="button" data-cat="Women V40" aria-pressed="false">Women V40</button>
+    </div>
+  </div>
+
+  <section class="xc-section" id="league-race">
+    <h3 class="xc-h">Running points total after each match</h3>
+    <p class="xc-note">Lower is better, so the leaders are at the top. The top five clubs are coloured; point at a dot for that club's placing.</p>
+    <div class="xc-chart" data-draw="race"></div>
+  </section>
+
+  <section class="xc-section" id="placings">
+    <h3 class="xc-h">Team placing at each match</h3>
+    <p class="xc-note">Darker means a better finish. Clubs are in league order. A placing one below the last complete team means the club did not field a full team that day.</p>
+    <div class="xc-tablewrap">
+      <table class="xc-heat">
+        <thead><tr><th class="xc-club">Club</th><th>Total</th><th>Hylands Park</th><th>One Tree Hill</th><th>Gloucester Park</th><th>Hilly Fields</th><th>Hadleigh</th></tr></thead>
+        <tbody data-draw="heat"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="xc-section" id="age">
+    <h2 class="xc-h">Age against finishing position</h2>
+    <p class="xc-note">Each dot is one finisher. The shaded band is V40 (born 1986 or earlier). Pick a club to pick out its runners.</p>
+    <div class="xc-controls">
+      <select class="dash-select" id="race-select" aria-label="Race">
+        <option value="men_hp">Men – Hylands Park</option>
+        <option value="men_oth">Men – One Tree Hill</option>
+        <option value="men_gp" selected>Men – Gloucester Park</option>
+        <option value="women_hp">Women – Hylands Park</option>
+        <option value="women_oth">Women – One Tree Hill</option>
+        <option value="women_gp">Women – Gloucester Park</option>
+      </select>
+      <select class="dash-select" id="club-select" data-draw="club-select" aria-label="Highlight a club"></select>
+    </div>
+    <div class="xc-chart" data-draw="age"></div>
+  </section>
+
+  <section class="xc-section" id="progress">
+    <h2 class="xc-h">Runner progress</h2>
+    <p class="xc-note">Finishing position at each match, 1st at the top. By default it shows the twelve best-placed runners (by average position) who have run at least two matches; pick a club to see all its runners, or search by name (within the chosen club, if one is picked). A dashed line crosses a match the runner missed.</p>
+    <div class="xc-controls">
+      <select class="dash-select" id="prog-sex" aria-label="Men or women"><option value="Men">Men</option><option value="Women">Women</option></select>
+      <select class="dash-select" id="prog-club" data-draw="prog-club" aria-label="Club"></select>
+      <input type="search" class="xc-search" id="prog-search" placeholder="Search runner by name…" aria-label="Search runners by name" autocomplete="off">
+    </div>
+    <div class="xc-chart" data-draw="progress"></div>
+  </section>
+
+  <section class="xc-section" id="individual-league">
+    <h2 class="xc-h">Individual league: running points total</h2>
+    <p class="xc-note">Points are each runner's overall finishing position, added up race by race; lowest leads, so the leaders are at the top. Shows the top ten runners who have done every race so far, in club colours, plus in grey any runner one race short whose total is within that range. A flat dashed stretch is a missed race.</p>
+    <div class="xc-pills" role="group" aria-label="Choose an individual league">
+      <button type="button" data-ind="ind_ms" aria-pressed="true">Men Senior</button>
+      <button type="button" data-ind="ind_mv" aria-pressed="false">Men V40</button>
+      <button type="button" data-ind="ind_ws" aria-pressed="false">Women Senior</button>
+      <button type="button" data-ind="ind_wv" aria-pressed="false">Women V40</button>
+    </div>
+    <div class="xc-chart" data-draw="indcum"></div>
+  </section>
+
+  <section class="xc-section" id="race-results">
+    <h2 class="xc-h">Race results</h2>
+    <p class="xc-note">Pick a race, then filter by club, category or name. Shows the top 10 that match, with Show all for the rest. Categories: U20 and Senior as entered in the results; V40 is anyone born 1986 or earlier (a subset of Senior).</p>
+    <div class="xc-pills" id="res-sex" role="group" aria-label="Men or women">
+      <button type="button" data-res-sex="Men" aria-pressed="true">Men</button>
+      <button type="button" data-res-sex="Women" aria-pressed="false">Women</button>
+    </div>
+    <div class="xc-pills" id="res-race" role="group" aria-label="Race">
+      <button type="button" data-res-race="0" aria-pressed="false">Hylands Park</button>
+      <button type="button" data-res-race="1" aria-pressed="false">One Tree Hill</button>
+      <button type="button" data-res-race="2" aria-pressed="true">Gloucester Park</button>
+    </div>
+    <div class="xc-controls">
+      <select class="dash-select" id="res-club" data-draw="res-club" aria-label="Club"></select>
+      <select class="dash-select" id="res-cat" aria-label="Category">
+        <option value="">All categories</option>
+        <option value="U20">U20</option>
+        <option value="Senior">Senior</option>
+        <option value="V40">V40</option>
+      </select>
+      <input type="search" class="xc-search" id="res-search" placeholder="Search runner by name…" aria-label="Search runners by name" autocomplete="off">
+    </div>
+    <div class="xc-tablewrap" data-draw="res-table"></div>
+  </section>
+</div>
+<footer class="xc-foot">
+  Unofficial summary compiled from the published results on <a href="https://meets.rosterathletics.com/public/competitions/details/schedule?id=29783">Roster Athletics</a>. See the <a href="https://essexxcleague.org/">Essex XC League</a> for official standings. Team scores: first 6 men / 4 women (Senior) and first 4 men / 3 women (V40, born 1986 or earlier), each scoring their overall position.
+</footer>
+</main>
+
+<script>
+// Minimal stand-in for the dashboard runtime: loads the JSON files and redraws on demand.
+(function () {
+  const DATASETS = ['league', 'men_hp', 'men_oth', 'men_gp', 'women_hp', 'women_oth', 'women_gp', 'ind_ms', 'ind_mv', 'ind_ws', 'ind_wv'];
+  const store = {};
+  const draws = {};
+  DATASETS.concat(['leaders']).forEach((id) => { store[id] = {status: 'loading'}; });
+  const runDraw = (id) => {
+    const fn = draws[id]; if (!fn) return;
+    document.querySelectorAll('[data-draw="' + id + '"]').forEach((el) => { try { fn(el); } catch (e) { console.error(id, e); } });
+  };
+  window.dash = {
+    colors: ['#2f6fd0', '#e07b39', '#2e9e6b', '#c2477a', '#7a5ccc', '#8c8a84', '#c9a227', '#3aa3b5'],
+    data: (id) => store[id] || {status: 'loading'},
+    draw: (id, fn) => { if (fn) draws[id] = fn; runDraw(id); }
+  };
+  const leaders = (league) => [...new Set(league.map((r) => r.category))].map((category) => {
+    const rs = league.filter((r) => r.category === category && r.total !== null);
+    const best = Math.min(...rs.map((r) => r.total));
+    const played = ['m1', 'm2', 'm3', 'm4', 'm5'].filter((k) => rs.some((r) => r[k] !== null)).length;
+    return {category, leader: rs.filter((r) => r.total === best).map((r) => r.club).join(', '), total: best, played};
+  });
+  const redrawAll = () => Object.keys(draws).forEach(runDraw);
+  window.addEventListener('DOMContentLoaded', () => {
+    Promise.all(DATASETS.map((id) => fetch('data/' + id + '.json', {cache: 'no-cache'})
+      .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then((rows) => { store[id] = {status: 'ok', data: rows}; })
+      .catch((e) => { console.error(id, e); store[id] = {status: 'error'}; })))
+      .then(() => {
+        store.leaders = store.league.status === 'ok' ? {status: 'ok', data: leaders(store.league.data)} : {status: 'error'};
+        redrawAll();
+      });
+    let t; let lastW = window.innerWidth;
+    window.addEventListener('resize', () => { if (window.innerWidth === lastW) return; lastW = window.innerWidth; clearTimeout(t); t = setTimeout(redrawAll, 150); });
+  });
+})();
+</script>
+<script src="app.js"></script>
+</body>
+</html>
